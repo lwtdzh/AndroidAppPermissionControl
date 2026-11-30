@@ -1,4 +1,13 @@
-# 应用状态屏蔽 0.4.13 人工测试手册
+# 应用状态屏蔽 0.4.15 人工测试手册
+
+0.4.15 执行页兼容定向检查：
+
+1. 使用 scripts/native-compat-test.py 的 --report 和 --state 参数单独保存本轮结果。核对真实 RWX 分配页经目标 mprotect 改为 RX 后，LSPlant ABI 分配夹具仍可追加，返回后权限仍为 RX；代码读取视图、第三方后续改写、普通内存和其他进程读取保持原断言。夹具不是 OEM 的 LSPlant/ART 运行证明。
+2. 共享原生层改动稳定后运行 scripts/selinux-test.py 的真实 Permissive/Enforcing 基线、64 组合和 native 对照。显式 selinux/vpn/module-list 夹具命令只运行请求的检查，不附带设备面板的电话轮询；测试内容与断言不减少。若系统服务死亡，保存日志和已通过项，恢复自己的 VPN 夹具并核对安装字节后续跑。
+3. 在已授权真机上对照原 APK 与候选，保留账号和应用数据。中国移动须实际打开首页、服务大厅并返回首页；公考雷达须加载公告列表。核对目标用户、候选字节、实际默认六项日志和所加载功能库，不能只看 PID。
+4. vivo 的本体/分身选择页须实际选中正确的模块设置，核对 SettingsActivity 的用户。确认 Provider 读取成功；loaded=false 后的默认全开不能证明策略读取。两个用户的模块 XML 和其他模块作用域均须保存并核对。
+5. 公考雷达的“关闭代理”问题须保留实际代理开启的条件，核对失败提示、直接 ProxySelector 查询以及修复后的首页、公告列表和公告详情。2026-11-30 已在授权 vivo 上保持 lwtclash 开启完成这套验证；代理开关不改变实际网络路由。
+6. 在专用模拟器的真实本地 HTTP 代理夹具中，核对 selectedProxyTypes：仅 proxy 开启时为 DIRECT，关闭时为 HTTP；selectorNullRejected 始终为真，response=204 且 actualHttpProxyUsed=true。在六项 64 组合中继续检查上述结果，防止应用观察与真实联网相互影响。
 
 0.4.13 分类开关定向检查见 [分类控制说明](CATEGORY-GATES-0.4.13.md)：新档案各分类默认关闭；四个布尔分类标题显示已开启/已关闭，网络显示三档之一；每个字段都有独立开关；保存、取消、旋转保留各层选择；刷新不打开分类；三层条件及关闭后的实际读取还原均需核对。网络三档的模式状态与逐字段参数分别测试，模拟 SIM 不允许绕过字段选择。原六项组合和旧版本报告保留原归属。
 
@@ -252,8 +261,8 @@ python3 scripts/selinux-test.py cleanup
 2. V02：A 无保护基线：vpnNetworks=1，activeVpn、parcelVpn、callbackVpn、legacyVpn、tunByName、linkTextTunnel 为真；activeNotVpn=false。Java/native 接口列表都有隧道。
 3. V03：仅 VPN 开启：上述 VPN 信号隐藏，activeNotVpn=true。getNetworkInfo(TYPE_VPN) 在系统支持时仍返回对象，isConnectedOrConnecting=false；真实 TUN 仍存在，普通接口和网络 handle 保留。
 4. V04：网络回调必须确实收到，不能把超时当 false；native listLifetimeOk/getpidOk 必须真。连续冷启动十次，确认无 native 列表释放崩溃。
-5. V05：仅代理开启：proxyFixture 的 hostVisible、portVisible、bulkHostVisible 均假；VPN 信息保持基线。response=204、actualHttpProxyUsed=true，ordinaryProperty 非空。
-6. V06：仅 VPN 开启：proxyFixture metadata 仍可见，真实 HTTP 代理请求仍成功。验证 VPN 和代理开关独立。
+5. V05：仅代理开启：proxyFixture 的 hostVisible、portVisible、bulkHostVisible、selectorProxyVisible 均假，selectedProxyTypes 为 DIRECT；VPN 信息保持基线。response=204、actualHttpProxyUsed=true、selectorNullRejected=true，ordinaryProperty 非空。
+6. V06：仅 VPN 开启：proxyFixture metadata 仍可见，selectedProxyTypes 为 HTTP，selectorProxyVisible=true，真实 HTTP 代理请求仍成功，空参数异常保留。验证 VPN 和代理开关独立。
 7. V07：六项全开，HTTPS internet=204，实际代理仍成功。
 8. V08：停止夹具 VPN，重新读 A 全关状态：VPN API 为未开启，普通联网正常；再次启动真实 VPN 后检查保护结果仍一致。
 

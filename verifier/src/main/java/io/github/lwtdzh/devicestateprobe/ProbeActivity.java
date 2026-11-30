@@ -33,15 +33,20 @@ public final class ProbeActivity extends Activity {
     private io.github.lwtdzh.screenshotdetector.EnvironmentOverview environment;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        String action = getIntent().getStringExtra("action");
         TextView text = new TextView(this);
         text.setText("Device state probe");
         android.widget.LinearLayout root=new android.widget.LinearLayout(this);root.setOrientation(android.widget.LinearLayout.VERTICAL);
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);
         android.widget.LinearLayout content=new android.widget.LinearLayout(this);content.setOrientation(android.widget.LinearLayout.VERTICAL);
-        environment=new io.github.lwtdzh.screenshotdetector.EnvironmentOverview(this, null);content.addView(environment);
-        overview=new io.github.lwtdzh.screenshotdetector.DeviceOverview(this);content.addView(overview);content.addView(text);
+        // Explicit fixture commands run only their requested checks. The device
+        // panel's telephone sampling must not accompany every SELinux/VPN case.
+        if (action == null || "environment".equals(action)) {
+            environment=new io.github.lwtdzh.screenshotdetector.EnvironmentOverview(this, null);content.addView(environment);
+            overview=new io.github.lwtdzh.screenshotdetector.DeviceOverview(this);content.addView(overview);
+        }
+        content.addView(text);
         scroll.addView(content);root.addView(scroll);setContentView(root);
-        String action = getIntent().getStringExtra("action");
         if ("environment".equals(action)) {
             text.setText("Environment observations only · no active state fixtures");
         } else if ("vpn-start".equals(action)) {
@@ -59,9 +64,9 @@ public final class ProbeActivity extends Activity {
             runOnUiThread(() -> text.setText(result.toString()));
         }, "state-probe").start();
     }
-    @Override protected void onResume(){super.onResume();overview.start();environment.start();}
-    @Override protected void onPause(){overview.stop();environment.stop();super.onPause();}
-    @Override protected void onDestroy(){environment.dispose();super.onDestroy();}
+    @Override protected void onResume(){super.onResume();if(overview!=null)overview.start();if(environment!=null)environment.start();}
+    @Override protected void onPause(){if(overview!=null)overview.stop();if(environment!=null)environment.stop();super.onPause();}
+    @Override protected void onDestroy(){if(environment!=null)environment.dispose();super.onDestroy();}
     private void startVpn() { startForegroundService(new Intent(this, ProbeVpnService.class)); }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
@@ -256,9 +261,19 @@ public final class ProbeActivity extends Activity {
                 }
             }
             JSONArray routes = new JSONArray();
-            for (java.net.Proxy route : java.net.ProxySelector.getDefault().select(new java.net.URI("http://state-probe.invalid/proxy-control")))
+            boolean proxyVisible = false;
+            for (java.net.Proxy route : java.net.ProxySelector.getDefault().select(new java.net.URI("http://state-probe.invalid/proxy-control"))) {
                 routes.put(route.type().name());
+                proxyVisible |= route.type() != java.net.Proxy.Type.DIRECT;
+            }
             value.put("selectedProxyTypes", routes);
+            value.put("selectorProxyVisible", proxyVisible);
+            try {
+                java.net.ProxySelector.getDefault().select(null);
+                value.put("selectorNullRejected", false);
+            } catch (IllegalArgumentException expected) {
+                value.put("selectorNullRejected", true);
+            }
             connection = (HttpURLConnection) new URL("http://state-probe.invalid/proxy-control").openConnection();
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(5000);

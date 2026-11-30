@@ -1,0 +1,3 @@
+df8da89a9f42799c2e465fa0994828b7c43d82e90c044ebcea1557e59add6b72  AppStateShield-0.4.15.apk
+9ebea5c3bfaa47228cc719159a865fb2a9a82e27403822864e6d526f9a86e5f6  AppStateVerifier-0.4.15.apk
+6be42c3abc304a54254a96aeae5d7bacb789804ec67bf807b46ec3e0b0824acb  AppStateShield-0.4.15-release.zip

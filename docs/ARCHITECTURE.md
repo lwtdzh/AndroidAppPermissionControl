@@ -1,8 +1,10 @@
 # 应用状态屏蔽 · 整合设计
 
-本次整合名称为“应用状态屏蔽”，英文名 AppStateShield，当前版本 0.4.13。目标是让 Vector 作用域内的应用读不到指定系统状态，并可为单个应用替换设备信息读数。
+本次整合名称为“应用状态屏蔽”，英文名 AppStateShield，当前版本为 0.4.15。目标是让 Vector 作用域内的应用读不到指定系统状态，并可为单个应用替换设备信息读数。
 
 0.4.13 的 DeviceProfile 增加 idsEnabled/environmentEnabled，沿用 modelEnabled/locationEnabled；新档案和缺失的网络模式默认 off。get() 先按 DeviceField 目录确认分类，再统一检查机器、分类与单项选择。with()/json()/parse()、设置草稿和恢复保留全部控制。DeviceSettingsActivity 为所有分类和字段提供开关；网络保持三档。标题显示分类状态，顶部只汇总已选/实际生效字段数量。DeviceRuntime/ModuleStatus 上报分类控制，DeviceActivity 的分类标题显示实际生效状态。模拟 SIM 构造器仅填入 get() 实际允许的字段，其他字段保留类型默认值，取消强制蜂窝选择。[具体语义](CATEGORY-GATES-0.4.13.md)。
+
+0.4.15 的代理屏蔽补充 ProxySelector.select：应用直接查询系统默认选择器时，将含代理的成功结果替换为仅含 NO_PROXY 的列表；系统联网和 OkHttp 的调用继续取得原路由。Hook 当前默认选择器及 DefaultProxySelector/PacProxySelector，覆盖 ActivityThread 在 attach 后替换选择器的情况。原异常、空结果和无代理结果保留；不修改系统代理、VPN、Network 句柄或应用的代理对象。routing() 仍按已有调用栈规则识别联网路径，应用自定义选择器及其他网络库需要另行验证。公考雷达的实际调用为 XUtil.isProxyEnabled → DefaultProxySelector.select，修复后在 lwtclash 开启时加载首页、公告和详情；验证器的真实 HTTP 代理请求继续返回 204。
 
 0.4.12 在验证器的 MainActivity 和旧 ProbeActivity 中增加 EnvironmentOverview。进入前台后请求一次后台串行检查，手动刷新重新请求；后台、销毁和页面切换丢弃过期 UI 更新，正在进行的证明调用完成后清理本次密钥。EnvironmentProbe 读取固定文件、进程库、模块列表、普通状态和 AndroidKeyStore 证明；environmentprobe.cpp 提供 libc/syscall、maps/dl_iterate_phdr、属性和 enforce 读取。AttestationRecord 为无 Android 依赖、有长度与深度限制的 DER 解析器。结果经 AtomicFile 写入私有 environment-result.json，并按项打印到 Logcat/首页日志；不会调用包含主动测试夹具的 SelinuxProbe.snapshot。只新增检测器原生库，模块的 Hook/策略不变。[能力与解释](VERIFIER-ENVIRONMENT.md) 及 [原环境的不可修复原因](DETECTOR-LIMITATIONS-0.4.11.md) 为后续 Agent 的判断依据。
 
@@ -81,6 +83,12 @@ SELinux 的 native 入口使用与 0.2.1 相同的两类 ARM64 跳转识别，�
 nativecompat 从已经加载且导出 DobbyHook 的框架 ELF 确认可执行段，再读取当前 libart.so 的磁盘 ELF。elf-code-view.h 按符号表和 PT_LOAD 做长度检查，只记录明确跳往框架可执行段的 ARM64 B、LDR/BR 或 ADRP/ADD/BR 入口及磁盘原始 16 字节。无法读取、没有本地符号表或无法确认所有者时不猜原指令。实际执行页保留 Hook；libc process_vm_readv 和 libc syscall 的 process_vm_readv 读取自身进程后，按两组 iovec 的实际字节顺序还原已记录的代码视图，保留返回长度、错误、普通内存和其他进程的读取。只有读取结果仍匹配已记录的改写指令时才替换，不覆盖后来第三方修改。其余 syscall 用汇编直接跳回备份，保持 clone 的调用栈和六个参数。机器伪装的 seccomp 代理仍只随机器档案启用，本兼容层不启用它。
 
 该视图不能隐藏真实 maps 中的框架注入，也不处理应用内联 svc 或任意直接代码读取。它针对建行已确认的 ART 入口比较路径；原生夹具验证与银行实际启动须分别报告。夹具把本地 .symtab 函数改为 Vector 形状的跳转，加载正式构建的 nativecompat，通过 scripts/native-compat-test.py 运行；不能把夹具当作 vivo ROM 上的运行验证。
+
+2026-11-30 的中国移动调查增加执行页来源登记。Vector 在目标 AppComponentFactory 前构造 IntegratedEntry，构造函数通过 NativeLibraries 加载 nativecompat；这一步只在注入进程执行，不注册功能库或修改方法策略。ARM64 先安装并恢复一次原生分配适配，使 ART 代码读取视图在加固检查器启动前可用。首次功能库加载仍按实际方法开关注册，prepare 不重复安装 syscall/process_vm_readv；恢复阶段可能重新映射入口页，因此 finish 后重新登记来源名称。这个兼容库在六项方法全关的注入进程中也会加载，四个功能库仍按各自方法控制。
+
+来源登记只处理确认所有者的页：Vector ELF 的可执行 PT_LOAD 由导出的 DobbyHook 所在映像确认；LSPlant 页要求逐槽匹配 ARM64 指令、ArtMethod 对齐和零尾部；ART 备份页要求每个槽的原指令、返回地址和仍生效的框架入口一起匹配，后续第三方改写会使所有权核对失败。名称分别为 Vector@native-code、LSPlant@java-trampolines、Vector@ART-backups 和 AppStateShield 的适配页名称，注入仍可见。已有文件映射保留原路径，其他匿名页不改名。
+
+目标可能把已命名的 LSPlant 分配页从 RWX 改成 RX。nativecompat 包装已加载框架导出的 LSPlant v2 Hook，串行核对这些页，只在该分配调用期间增加写权限，调用后恢复进入时的权限。中途某页开放失败时恢复已开放页并返回分配失败。它不阻止目标的 mprotect，不改变系统 SELinux，也不把任意匿名执行页设成可写。当前运行证据是 API36 ARM64 vivo；其他 ABI 的编译通过不代表执行页命名适用于那些平台。
 
 验证应用提供“是否注入/实际安装的方法”标记，与“存储的配置”分开显示。标记不是实际状态屏蔽的替代证据，仍需真实系统状态和普通操作对照。
 

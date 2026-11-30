@@ -10,7 +10,23 @@ public final class NativeLibraries {
     private static boolean prepared;
     private static native boolean prepare();
     private static native void finish();
+    private static native int describeFrameworkCodeNative();
     private NativeLibraries() {}
+
+    public static void describeFrameworkCode() {
+        try {
+            System.loadLibrary("nativecompat");
+            int count = describeFrameworkCodeNative();
+            if (prepare()) {
+                finish();
+                count = describeFrameworkCodeNative();
+            }
+            android.util.Log.i("AppStateShield", "Vector code mappings named=" + count);
+        } catch (Throwable error) {
+            android.util.Log.w("AppStateShield", "Vector code metadata unavailable: "
+                + error.getClass().getSimpleName());
+        }
+    }
 
     public static synchronized void load(String name) {
         if (!registered.contains(name)) {
@@ -23,7 +39,10 @@ public final class NativeLibraries {
                     // 否则 libc 入口会回退到 Dobby 的 16 字节跳板。
                     System.loadLibrary(name);
                 } finally {
-                    if (active) finish();
+                    if (active) {
+                        finish();
+                        describeFrameworkCodeNative();
+                    }
                 }
                 prepared = true;
             } else {

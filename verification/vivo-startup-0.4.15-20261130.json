@@ -1,0 +1,156 @@
+{
+  "status": "中国移动启动和公考雷达代理提示均通过本轮真机验收",
+  "version": "0.4.15 final candidate",
+  "physicalPlatform": "vivo V2419A / API36 / ARM64",
+  "targets": {
+    "cmcc": {
+      "user": 0,
+      "mainPid": 7478,
+      "moduleSha256": "df8da89a9f42799c2e465fa0994828b7c43d82e90c044ebcea1557e59add6b72",
+      "executableLibrariesMatchedToInstalledApkZipOffsets": [
+        "libdeveloperstate.so",
+        "libnativecompat.so",
+        "libselinuxstate.so",
+        "libshield.so",
+        "libvpnstate.so"
+      ],
+      "machineLibraryAbsent": true,
+      "frameworkNamesVisible": true,
+      "activeVpnAgents": 1,
+      "vpnHasHttpProxyMetadata": true,
+      "pageEvidence": "homepage → service hall → homepage",
+      "screenshotsSHA256": {
+        "home": "68aac3ba912c972d5fb4a1bef979604bcebd5fd0131a8e6f9dc904688487c685",
+        "serviceHall": "f940b07cb1bc8a1fdd8a6b2497f34afbffea0abff850c9c0688d35a667f85bad",
+        "returned": "b58282fbb8cb27e51f83a315acffd691a9fc874ff1832c8aa7c4bdfcf19fdd23"
+      },
+      "policyLoadedLogInLatestStream": null
+    },
+    "gkl": {
+      "user": 0,
+      "mainPid": 9675,
+      "moduleSha256": "df8da89a9f42799c2e465fa0994828b7c43d82e90c044ebcea1557e59add6b72",
+      "executableLibrariesMatchedToInstalledApkZipOffsets": [
+        "libdeveloperstate.so",
+        "libnativecompat.so",
+        "libselinuxstate.so",
+        "libshield.so",
+        "libvpnstate.so"
+      ],
+      "machineLibraryAbsent": true,
+      "frameworkNamesVisible": true,
+      "activeVpnAgents": 1,
+      "vpnHasHttpProxyMetadata": true,
+      "pageEvidence": "homepage → announcements → article details",
+      "screenshotsSHA256": {
+        "home": "5c73ad3c9cb0eff09229f248c021d497d2e9723b04d8052a62f0dd58b7d4d4e0",
+        "announcements": "e5a1c85b5ac083285ac3f3afeb04465f5468c0f54bac652655df61e83a4fedf2",
+        "detail": "bfcd40be6f09d113da18ff20c5960bf951665eb43032560fa22f246e3066b05b"
+      },
+      "policyLoadedLogInLatestStream": null,
+      "sameApkEarlierColdStart": {
+        "mainPid": 5872,
+        "policyLoaded": true,
+        "enabled": [
+          "screenshot",
+          "vpn",
+          "proxy",
+          "developer",
+          "debug",
+          "selinux"
+        ],
+        "homeScreenshotSHA256": "42fabc024f3ddda5e7529ef441d9d9802d697859c8278c707454c65222fdb75e",
+        "logSHA256": "6dc350481bc31251113daf5bc2fe89ea252c5b613b5072e2e0ca89bdeb5d94af"
+      }
+    }
+  },
+  "physicalPreservation": {
+    "moduleApkSha256": "df8da89a9f42799c2e465fa0994828b7c43d82e90c044ebcea1557e59add6b72",
+    "bothUserPreferencesUnchanged": true,
+    "otherScopesUnchanged": true,
+    "moduleStatesUnchanged": true,
+    "intendedAddedScope": "com.greenpoint.android.mc10086.activity/0",
+    "currentSelinuxMode": "Enforcing",
+    "physicalSelinuxModificationPerformed": false
+  },
+  "networkAtPhysicalAcceptance": {
+    "activeVpn": true,
+    "activeHttpProxy": true,
+    "userEnabledLwtclash": true,
+    "networkConfigurationModifiedByAgent": false,
+    "positiveGklProxyBaselineEstablished": true
+  },
+  "proxyFailure": {
+    "mainPid": 2211,
+    "instrumentedApkSHA256": "787128ae4c3f6cb1b8987b4569301fac8b8307aa44f90f6dcf6a5dfb04f3f9e8",
+    "visibleWarning": "检测到代理，请关闭代理",
+    "screenshotSHA256": "fc554efca8e32ffb3f030ba3c83678657f3ca85659c62df2da85a5b2025f7f5d",
+    "actualCaller": "com.midas.base.utils.XUtil.isProxyEnabled",
+    "actualQuery": "sun.net.spi.DefaultProxySelector.select → java.net.Proxy.type",
+    "sanitizedCallers": "evidence/startup-20261130/proxy-callers.txt"
+  },
+  "emulator": {
+    "serial": "emulator-5584",
+    "avd": "ScreenshotShield_API36",
+    "abi": "arm64-v8a",
+    "currentPassedCases": 79,
+    "methodCombinations": 64,
+    "matrixElapsedSeconds": 57.364,
+    "proxyDisabledExample": {
+      "hostVisible": true,
+      "portVisible": true,
+      "bulkHostVisible": true,
+      "ordinaryProperty": "Dalvik",
+      "configurator": "setHttpProxyConfiguration",
+      "selectedProxyTypes": [
+        "HTTP"
+      ],
+      "selectorProxyVisible": true,
+      "selectorNullRejected": true,
+      "response": 204,
+      "actualHttpProxyUsed": true
+    },
+    "proxyEnabledExample": {
+      "hostVisible": false,
+      "portVisible": false,
+      "bulkHostVisible": false,
+      "ordinaryProperty": "Dalvik",
+      "configurator": "setHttpProxyConfiguration",
+      "selectedProxyTypes": [
+        "DIRECT"
+      ],
+      "selectorProxyVisible": false,
+      "selectorNullRejected": true,
+      "response": 204,
+      "actualHttpProxyUsed": true
+    },
+    "restoration": {
+      "selinux": "Enforcing",
+      "settings": true,
+      "scopes": true,
+      "policies": true,
+      "originalApks": true,
+      "fontScale": "1.0",
+      "temporaryStorageGrantsRemoved": true,
+      "moduleStates": true,
+      "vpnStopped": true,
+      "fixturesRemoved": true
+    },
+    "stopped": true,
+    "report": "selinux-0.4.15-results.json",
+    "historicalCasesExcludedFromCurrentCount": [
+      "L00-capture",
+      "L13-native-selinux-only",
+      "L13-native-screenshot-only",
+      "L13-native-all-on"
+    ]
+  },
+  "limitations": [
+    "中国移动最终流只采集到提前原生初始化；无 Policy loaded 日志，功能库按 APK 偏移另行核对。",
+    "公考雷达最终流未捕获策略日志；同一最终 APK 的 21:27 冷启动明确记录 loaded=true 及六项默认方法。",
+    "第三方客户端拒绝模拟器运行，客户端可用性在授权 vivo 验收；64 组合在专用模拟器验证。",
+    "四 ABI 编译成功，运行证据仅为 API36 ARM64。",
+    "保留实际代理路由；应用自定义 ProxySelector 及其他网络库需要另行验证。",
+    "私有截图和原始设备转储保存在仓库外；报告只保存哈希和脱敏调用链。"
+  ]
+}

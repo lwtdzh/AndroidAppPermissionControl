@@ -13,6 +13,8 @@
 **/__pycache__/
 *.apk
 *.idsig
+verification/*-startup-candidate.zip
+verification/*-release.zip
 verification/build.log
 verification/pretest-state.json
 verification/integration-preservation.json

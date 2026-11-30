@@ -10,6 +10,10 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class IntegratedEntry implements IXposedHookLoadPackage {
     private static boolean installed;
+    public IntegratedEntry() {
+        // Vector constructs module entries before the target's AppComponentFactory.
+        NativeLibraries.describeFrameworkCode();
+    }
     @Override public void handleLoadPackage(XC_LoadPackage.LoadPackageParam load) {
         if ("io.github.lwtdzh.appstateshield".equals(load.packageName)) return;
         XposedHelpers.findAndHookMethod(Application.class, "attach", Context.class, new XC_MethodHook() {

@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "name": "native-compat-test",
+      "exitCode": 0,
+      "seconds": 0.027
+    },
+    {
+      "name": "entry-hook-test",
+      "exitCode": 0,
+      "seconds": 0.025
+    }
+  ],
+  "serial": "emulator-5584",
+  "abi": "arm64-v8a",
+  "restored": true,
+  "nativecompatSHA256": "0c3b1920527534d43241ef4587f2078095d3fbf2a6f379718478f0981ff2489b",
+  "unsignedApkSHA256": "1378d087b5133f75239f894e1ca60c4278f63e0c8cafda3e7681a00cf8361099",
+  "fixture": "local ART symbol + Vector-shaped redirect, not OEM ART runtime"
+}

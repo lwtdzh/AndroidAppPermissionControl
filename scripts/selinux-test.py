@@ -240,6 +240,9 @@ class Run:
               "Native VPN independence differs")
         for key in ("hostVisible", "portVisible", "bulkHostVisible"):
             check(value["proxyFixture"][key] is (not (injected and "proxy" in enabled)), "Proxy independence differs")
+        check(value["proxyFixture"]["selectorProxyVisible"] is (not (injected and "proxy" in enabled)),
+              "Direct ProxySelector observation differs")
+        check(value["proxyFixture"]["selectorNullRejected"], "ProxySelector invalid-input exception disappeared")
         check(value["proxyFixture"]["response"] == 204 and value["proxyFixture"]["actualHttpProxyUsed"],
               "Ordinary proxy traffic failed")
         check(value["ordinaryFixture"] is True, "Ordinary shared file changed")

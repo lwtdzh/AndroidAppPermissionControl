@@ -1,0 +1,56 @@
+{
+  "AppStateShield-0.4.15.apk": {
+    "sha256": "df8da89a9f42799c2e465fa0994828b7c43d82e90c044ebcea1557e59add6b72",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "version": "0.4.15",
+    "noEagerNativeManifest": true,
+    "noDebugVendorFixtures": true,
+    "manifestPackage": "package: name='io.github.lwtdzh.appstateshield' versionCode='25' versionName='0.4.15' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "definedClassesChecked": 290,
+    "excludedDebugClasses": [
+      "Lcom/android/id/impl/IdProviderImpl;",
+      "Lcom/bun/miitmdid/core/MdidSdkHelper;",
+      "Lcom/bun/miitmdid/interfaces/IIdentifierListener;",
+      "Lcom/bun/miitmdid/interfaces/IdSupplier;",
+      "Lcom/google/android/gms/ads/identifier/AdvertisingIdClient;",
+      "Lcom/heytap/openid/IOpenID;",
+      "Lio/github/lwtdzh/screenshotdetector/CapabilityProbeActivity;",
+      "Lio/github/lwtdzh/screenshotdetector/IncrementalProbeActivity;",
+      "Lio/github/lwtdzh/screenshotdetector/MachineFixtures;"
+    ],
+    "signatureVerified": true,
+    "certificateSha256": "e5e7f749fd8d02ccb8b19439bf0ac56800801ab544ef2b8d0968cca036956dfe"
+  },
+  "AppStateVerifier-0.4.15.apk": {
+    "sha256": "9ebea5c3bfaa47228cc719159a865fb2a9a82e27403822864e6d526f9a86e5f6",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "version": "0.4.15",
+    "noEagerNativeManifest": true,
+    "noDebugVendorFixtures": true,
+    "manifestPackage": "package: name='io.github.lwtdzh.screenshotdetector' versionCode='21' versionName='0.4.15' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "definedClassesChecked": 276,
+    "excludedDebugClasses": [
+      "Lcom/android/id/impl/IdProviderImpl;",
+      "Lcom/bun/miitmdid/core/MdidSdkHelper;",
+      "Lcom/bun/miitmdid/interfaces/IIdentifierListener;",
+      "Lcom/bun/miitmdid/interfaces/IdSupplier;",
+      "Lcom/google/android/gms/ads/identifier/AdvertisingIdClient;",
+      "Lcom/heytap/openid/IOpenID;",
+      "Lio/github/lwtdzh/screenshotdetector/CapabilityProbeActivity;",
+      "Lio/github/lwtdzh/screenshotdetector/IncrementalProbeActivity;",
+      "Lio/github/lwtdzh/screenshotdetector/MachineFixtures;"
+    ],
+    "signatureVerified": true,
+    "certificateSha256": "e5e7f749fd8d02ccb8b19439bf0ac56800801ab544ef2b8d0968cca036956dfe"
+  }
+}

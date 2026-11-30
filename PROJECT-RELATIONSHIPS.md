@@ -8,6 +8,12 @@
 
 2026-11-19 增加 app/src/main/cpp/nativecompat.cpp 和 nativecompat-dispatch.S，由同一 NativeLibraries 在首次注册前加载，按需与原有五个库协作。shared/native/elf-code-view.h、process-code-view.h 提供已确认框架代码的读取视图；shared/native/entry-hook.h 提供 ARM64 原子入口及完整备份。shared/test/CompatArtFixture.cpp、CompatVectorFixture.cpp、NativeCompatTest.cpp 和 EntryHookTest.cpp 是专用模拟器命令行夹具，不加入正式模块或验证器 APK；scripts/native-compat-test.py 直接加载正式构建的兼容库。scripts/bank-codeview-test.py 保存两个银行的启动观察并还原 APK、配置与作用域。同一候选另在用户授权的 V2419A 真机完成建行、动卡空间六项全开冷启动，脱敏证据为 verification/vivo-bank-codeview-20261119.json。没有独立子项目、额外应用写接口或银行包名豁免，机器伪装开关语义不变。
 
+2026-11-30 的 0.4.15 候选继续使用同一兼容库。IntegratedEntry 构造时提前准备代码视图，并登记实际 Vector/LSPlant/ART 备份页名称；NativeLibraries 在原生分配适配恢复后再次登记，shared/native/code-view.h 增加原指令及当前入口所有权核对。CompatVectorFixture 与 NativeCompatTest 新增真实 RWX → RX → 继续分配 → 恢复 RX 的命令行对照，native-compat-test.py 可指定新报告与私有工作目录，保留历史结果。夹具不进入模块或验证器；两款第三方应用的真机结果记录在 verification/GONGKAOLEIDA-CMCC-STARTUP-20261130.md。
+
+同轮 ProxyHooks 为当前系统默认选择器、DefaultProxySelector 和 PacProxySelector 的 select 增加返回值处理；应用直接观察时返回 NO_PROXY，已有 routing() 判断允许的联网组件继续读取真实结果，原异常保留。没有按公考雷达包名或类名绕过检测。ProbeActivity.proxyFixture 增加直接选择器结果和空参数异常检查；selinux-test.py 在真实本地 HTTP 代理请求及 64 组合中检查代理/VPN 开关独立。最终已在 lwtclash 开启的 vivo 上加载公考雷达公告详情。
+
+同轮验证器的 ProbeActivity 对显式 SELinux/VPN/module-list 命令不再启动设备面板的电话轮询；普通入口和 environment 面板保留。它减少无关采样，不改变对应检查的 payload 或断言。sampleA/sampleB 的调试夹具仍只用于测试，必须按项目原外部身份签名后才能被 VerifierIdentity 识别；正式验证器排除这些夹具类。
+
 同日调整 DeviceProfile.preset() 的新档案默认字段选择：设备标识仍为 9/10（drm_id 不选），网络与基站、机型与系统、位置和其他环境的可用字段全部预选，共 46/47；所有分类总开关仍默认关闭，已有档案的 selected 不迁移。
 
 同版增加 PolicyVisibility/Receiver，为已配置包提供读取其自身 Provider 的可见性；只读服务的 UID 鉴权不变。DeviceField 增加默认未选中的 hide_module_apps，DeviceRuntime 仅在它实际生效时安装 ModuleListHooks。验证器升至 0.4.11，ModuleListProbe 与 DeviceRead 提供实际 PackageManager 模块列表、数量与普通查询对照。app/src/vectorApiStub 仅生成 compileOnly 签名 JAR，不进入正式 APK。

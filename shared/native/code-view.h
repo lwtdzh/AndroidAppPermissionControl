@@ -11,6 +11,15 @@ class Views {
     std::mutex lock_;
     std::vector<Entry> entries_;
 public:
+    bool originalPrefixEndsAt(uintptr_t end, const void *bytes, size_t n) {
+        std::lock_guard<std::mutex> guard(lock_);
+        for (const auto &entry : entries_)
+            if (n && n <= entry.original.size() && end == entry.address + n
+                && !memcmp(bytes, entry.original.data(), n)
+                && !memcmp(reinterpret_cast<const void *>(entry.address),
+                           entry.installed.data(), entry.installed.size())) return true;
+        return false;
+    }
     bool owns(const void *address) {
         std::lock_guard<std::mutex> guard(lock_);
         for (const auto &entry : entries_)

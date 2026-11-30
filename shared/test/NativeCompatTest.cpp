@@ -9,6 +9,8 @@
 #include <cstring>
 #include <cerrno>
 #include <cstdint>
+#include <string>
+#include <fstream>
 #include "../native/elf-code-view.h"
 
 void require(bool ok, const char *name) {
@@ -38,6 +40,13 @@ int main(int argc, char **argv) {
         return lib;
     };
     void *vector = load("libcompatvector.so"), *art = load("libart.so");
+    using JavaHook = void *(*)(void *, void *, void *, void *);
+    auto javaHook = reinterpret_cast<JavaHook>(dlsym(vector,
+        "_ZN7lsplant2v24HookEP7_JNIEnvP8_jobjectS4_S4_"));
+    require(javaHook != nullptr, "LSPlant ABI fixture exported");
+    void *javaPage = javaHook(nullptr, nullptr, nullptr, nullptr);
+    require(javaPage && javaHook(nullptr, nullptr, nullptr, nullptr) == javaPage,
+            "two Java trampolines share a real allocation");
     void *entry = reinterpret_cast<void *(*)()>(dlsym(art, "fixtureEntry"))();
     void *target = dlsym(vector, "vectorReplacement");
     require(dlsym(art, "registerNativeFixture") == nullptr, "ART fixture symbol is local");
@@ -67,7 +76,31 @@ int main(int argc, char **argv) {
         "Java_io_github_lwtdzh_appstateshield_NativeLibraries_prepare"));
     auto finish = reinterpret_cast<void (*)(void *, void *)>(dlsym(compat,
         "Java_io_github_lwtdzh_appstateshield_NativeLibraries_finish"));
+    auto describe = reinterpret_cast<int (*)(void *, void *)>(dlsym(compat,
+        "Java_io_github_lwtdzh_appstateshield_NativeLibraries_describeFrameworkCodeNative"));
+    require(describe && describe(nullptr, nullptr) >= 1, "production names Java allocation");
+    auto mapping = [](void *at) {
+        std::ifstream maps("/proc/self/maps");
+        std::string line;
+        while (std::getline(maps, line)) {
+            unsigned long begin, end;
+            if (sscanf(line.c_str(), "%lx-%lx", &begin, &end) == 2
+                && reinterpret_cast<uintptr_t>(at) >= begin && reinterpret_cast<uintptr_t>(at) < end)
+                return line;
+        }
+        return std::string{};
+    };
+    require(mapping(javaPage).find("[anon:LSPlant@java-trampolines]") != std::string::npos,
+            "Java allocation remains truthfully identifiable");
+    require(mprotect(javaPage, sysconf(_SC_PAGESIZE), PROT_READ | PROT_EXEC) == 0,
+            "target protects existing Java allocation as RX");
+    require(javaHook(nullptr, nullptr, nullptr, nullptr) == javaPage,
+            "hook appends after target removes write permission");
+    require(mapping(javaPage).find("r-xp") != std::string::npos,
+            "adapter restores entry RX permission");
     require(prepare && finish && prepare(nullptr, nullptr), "production compatibility prepare");
+    finish(nullptr, nullptr);
+    require(prepare(nullptr, nullptr), "compatibility can prepare a later native load");
     finish(nullptr, nullptr);
     uint8_t bytes[32]{};
     iovec l{bytes, 16}, r{entry, 16};

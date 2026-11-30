@@ -96,5 +96,27 @@ public final class ProxyHooks {
         };
         for (String method : new String[]{"getDefaultPort", "getPort"})
             XposedBridge.hookAllMethods(android.net.Proxy.class, method, port);
+        XC_MethodHook selection = new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                if (p.hasThrowable() || routing() || !(p.getResult() instanceof java.util.List)) return;
+                java.util.List<?> routes = (java.util.List<?>) p.getResult();
+                for (Object route : routes) {
+                    if (route instanceof java.net.Proxy && route != java.net.Proxy.NO_PROXY) {
+                        hidden("ProxySelector.select");
+                        p.setResult(java.util.Collections.singletonList(java.net.Proxy.NO_PROXY));
+                        return;
+                    }
+                }
+            }
+        };
+        java.util.Set<Class<?>> selectors = new java.util.HashSet<>();
+        java.net.ProxySelector current = java.net.ProxySelector.getDefault();
+        if (current != null) selectors.add(current.getClass());
+        // ActivityThread can switch the default selector after Application.attach.
+        for (String name : new String[]{"sun.net.spi.DefaultProxySelector", "android.net.PacProxySelector"}) {
+            Class<?> type = XposedHelpers.findClassIfExists(name, loader);
+            if (type != null) selectors.add(type);
+        }
+        for (Class<?> type : selectors) XposedBridge.hookAllMethods(type, "select", selection);
     }
 }

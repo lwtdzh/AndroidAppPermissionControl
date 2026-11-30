@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """专用模拟器：加载正式 APK 原生库，复现本地 ART 符号校验及原生入口兼容性。"""
+import argparse
 import hashlib
 import json
 import pathlib
@@ -9,7 +10,13 @@ import zipfile
 from test_device import Device
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STATE = pathlib.Path.home() / "Library/Application Support/ScreenshotShield/bank-codeview-20261119"
+parser = argparse.ArgumentParser()
+parser.add_argument("--report", type=pathlib.Path,
+                    default=ROOT / "verification/native-compat-20261119-results.json")
+parser.add_argument("--state", type=pathlib.Path,
+                    default=pathlib.Path.home() / "Library/Application Support/ScreenshotShield/bank-codeview-20261119")
+args = parser.parse_args()
+STATE = args.state
 NDK = pathlib.Path("/opt/homebrew/share/android-commandlinetools/ndk/29.0.14206865/toolchains/llvm/prebuilt/darwin-x86_64/bin")
 STATE.mkdir(mode=0o700, exist_ok=True)
 d = Device()
@@ -55,5 +62,5 @@ finally:
               "nativecompatSHA256": hashlib.sha256(library).hexdigest(),
               "unsignedApkSHA256": hashlib.sha256(apk.read_bytes()).hexdigest(),
               "fixture": "local ART symbol + Vector-shaped redirect, not OEM ART runtime"}
-    (ROOT / "verification/native-compat-20261119-results.json").write_text(
+    args.report.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n")

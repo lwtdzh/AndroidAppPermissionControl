@@ -1,6 +1,8 @@
 # 应用状态屏蔽 · AppStateShield
 
-一个 Vector 模块，按应用屏蔽截图、VPN、网络代理、开发者选项、USB/无线调试及 SELinux 状态，并为指定应用伪装设备信息。当前模块与验证器版本为 **0.4.14**。保留一个“应用状态验证器”，用来观察应用实际读取结果。
+一个 Vector 模块，按应用屏蔽截图、VPN、网络代理、开发者选项、USB/无线调试及 SELinux 状态，并为指定应用伪装设备信息。当前版本为 **0.4.15**。保留一个“应用状态验证器”，用来观察应用实际读取结果。
+
+0.4.15 处理中国移动的原生执行页检查：在目标 AppComponentFactory 初始化前，为已确认来源的 Vector、LSPlant 和 ART 备份页登记真实名称；LSPlant 分配调用期间临时恢复已被目标改为 RX 的跳板页写权限，返回后恢复原权限。代理屏蔽补充 ProxySelector 的直接查询，保留系统和 OkHttp 的真实联网路由。中国移动已在授权 vivo 上完成首页、服务大厅和返回；公考雷达在 lwtclash 开启时完成首页、公告列表和公告详情。六项 64 组合通过，真实代理请求仍成功；六项开关和机器伪装默认值保持原语义。证据见[两款应用启动调查](verification/GONGKAOLEIDA-CMCC-STARTUP-20261130.md)。安装包及完整交付包见 [v0.4.15 Release](https://github.com/lwtdzh/AndroidAppPermissionControl/releases/tag/v0.4.15)。
 
 0.4.14 处理第三方加固应用的首次初始化与原生入口读取。安全加固 SDK 在初始化锁内反复经过模块的文件读取时，代理线程和 libc 缓冲路径会叠加等待；现版本让已接管的 read/`__read_chk` 在调用线程直接读取真实 FD，再应用同一机器快照与 SELinux 过滤；SELinux 已覆盖 Bionic FILE refill 时不再重复包装 fread/fgets；代理线程也不再接收 Bionic 保留的栈采集信号 33。同版加入 nativecompat 与 ARM64 原子入口 Hook：读取已确认的框架注入入口时还原磁盘原始指令，实际执行页保持 Hook，对应银行类应用的 ART 入口比较路径。新档案默认预选除 `drm_id` 外的 46 个字段，分类总开关仍默认关闭，已有档案不迁移。详见 [首次启动读取修复](verification/XIANYU-CALLER-READ-FIX-20261120.md) 与 [银行应用原生入口分析](verification/BANK-APP-REANALYSIS-20261119.md)。
 
